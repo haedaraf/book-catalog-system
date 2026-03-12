@@ -1,16 +1,14 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\V1\PublisherController;
 use App\Http\Controllers\V1\AuthorController;
 use App\Http\Controllers\V1\BookController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
+Route::get('/health', function () {
+    return response()->json(['message' => 'OK']);
+})->name('health');
 
 Route::prefix('v1')->group(function () {
     // Public routes

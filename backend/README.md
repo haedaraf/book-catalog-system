@@ -1,59 +1,289 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BookCatalog — Backend API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel REST API for managing a book catalog: Authors, Publishers, and Books.
+Uses JWT authentication, Eloquent ORM, and a consistent JSON response format.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layer | Technology |
+|---|---|
+| Framework | Laravel 11 |
+| Auth | JWT (tymon/jwt-auth) |
+| Database | MySQL or PostgreSQL |
+| ORM | Eloquent |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Project Structure
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```
+backend/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AuthController.php      # Login, register, me, logout, refresh
+│   │   │   └── V1/
+│   │   │       ├── AuthorController.php
+│   │   │       ├── BookController.php
+│   │   │       └── PublisherController.php
+│   │   ├── Middleware/
+│   │   │   └── ForceJsonResponse.php
+│   │   └── Traits/
+│   │       └── ApiResponse.php         # successResponse, errorResponse, paginatedResponse
+│   └── Models/
+│       ├── Author.php
+│       ├── Book.php
+│       ├── Publisher.php
+│       └── User.php
+│
+├── config/
+│   ├── auth.php                        # JWT guard config
+│   ├── database.php
+│   └── jwt.php
+│
+├── database/
+│   ├── factories/
+│   │   ├── AuthorFactory.php
+│   │   ├── BookFactory.php
+│   │   ├── PublisherFactory.php
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── *_create_users_table.php
+│   │   ├── *_create_authors_table.php
+│   │   ├── *_create_publishers_table.php
+│   │   └── *_create_books_table.php
+│   └── seeders/
+│       ├── DatabaseSeeder.php
+│       ├── UserSeeder.php
+│       ├── AuthorSeeder.php
+│       ├── PublisherSeeder.php
+│       └── BookSeeder.php
+│
+├── routes/
+│   └── api.php                         # All API routes under /api
+│
+├── tests/
+│   ├── Feature/
+│   │   ├── Auth/AuthTest.php
+│   │   └── V1/
+│   │       ├── AuthorApiTest.php
+│   │       ├── BookApiTest.php
+│   │       └── PublisherApiTest.php
+│   └── Unit/
+│       └── Models/
+│
+├── .env.example                        # Environment template
+├── Postman_BookCatalog_API.json        # Postman collection
+└── README.md
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## API Base URL
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```
+http://localhost:8000/api
+```
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Prerequisites
 
-## Contributing
+- **PHP** >= 8.2
+- **Composer** >= 2
+- **MySQL** 8+ or **PostgreSQL** 14+
+- **Node.js** (optional, for asset compilation)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Setup & Run Locally
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 1. Install dependencies
 
-## Security Vulnerabilities
+```bash
+cd backend
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Environment configuration
 
-## License
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Edit `.env` and set:
+
+```env
+# Database (choose one)
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=book_catalog_system
+DB_USERNAME=root
+DB_PASSWORD=your_password
+
+# Or for PostgreSQL:
+# DB_CONNECTION=pgsql
+# DB_PORT=5432
+# DB_DATABASE=book_catalog_system
+# DB_USERNAME=postgres
+# DB_PASSWORD=your_password
+
+# JWT secret (required for auth)
+JWT_SECRET=your-secret-key-at-least-32-chars
+```
+
+Generate JWT secret:
+
+```bash
+php artisan jwt:secret
+```
+
+### 3. Create database
+
+Create an empty database (MySQL or PostgreSQL) named `book_catalog_system` (or your chosen name).
+
+### 4. Run migrations
+
+```bash
+php artisan migrate
+```
+
+### 5. Seed demo data
+
+```bash
+php artisan db:seed
+```
+
+This creates:
+- 1 demo user (`test@bcs.id` / `password`)
+- Authors, Publishers, and Books (via factories)
+
+### 6. Start the server
+
+```bash
+php artisan serve
+```
+
+API available at: **http://localhost:8000**
+
+---
+
+## API Endpoints
+
+### Auth (public)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/auth/login` | Login (email, password) → JWT |
+| POST | `/api/v1/auth/register` | Register (name, email, password) → JWT |
+
+### Auth (protected)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/auth/me` | Current user |
+| POST | `/api/v1/auth/logout` | Logout (invalidate token) |
+| POST | `/api/v1/auth/refresh` | Refresh JWT |
+
+### Authors (protected)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/authors` | List (paginated, filterable, sortable) |
+| POST | `/api/v1/authors` | Create |
+| GET | `/api/v1/authors/{id}` | Show |
+| PUT | `/api/v1/authors/{id}` | Update |
+| DELETE | `/api/v1/authors/{id}` | Delete |
+
+### Publishers (protected)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/publishers` | List |
+| POST | `/api/v1/publishers` | Create |
+| GET | `/api/v1/publishers/{id}` | Show |
+| PUT | `/api/v1/publishers/{id}` | Update |
+| DELETE | `/api/v1/publishers/{id}` | Delete |
+
+### Books (protected)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/books` | List |
+| POST | `/api/v1/books` | Create |
+| GET | `/api/v1/books/{id}` | Show |
+| PUT | `/api/v1/books/{id}` | Update |
+| DELETE | `/api/v1/books/{id}` | Delete |
+
+### Query parameters (list endpoints)
+
+- **Authors**: `name`, `birth_date_from`, `birth_date_to`, `sort_by`, `sort_dir`, `per_page`, `page`
+- **Publishers**: `name`, `website`, `sort_by`, `sort_dir`, `per_page`, `page`
+- **Books**: `title`, `isbn`, `author_id`, `publisher_id`, `published_year`, `sort_by`, `sort_dir`, `per_page`, `page`
+
+---
+
+## Postman Collection
+
+Import the collection to test the API:
+
+1. Open Postman
+2. **Import** → Select `Book Catalog System (BCS) - GITS.ID.postman_collection.json` from the `backend/` folder
+3. Set the collection variable `base_url` to `http://localhost:8000/api` (or your API URL)
+4. Run **Auth → Login** first to obtain a token
+5. The token is stored in the collection variable `token` and used automatically for protected requests
+
+---
+
+## Response Format
+
+**Success (single resource):**
+```json
+{
+  "success": true,
+  "message": "Author retrieved successfully",
+  "data": { "id": "...", "name": "...", ... }
+}
+```
+
+**Success (paginated):**
+```json
+{
+  "success": true,
+  "message": "Authors retrieved successfully",
+  "data": [...],
+  "meta": {
+    "current_page": 1,
+    "per_page": 15,
+    "total": 42,
+    "last_page": 3,
+    "from": 1,
+    "to": 15
+  }
+}
+```
+
+**Error:**
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": { "name": ["The name field is required."] }
+}
+```
+
+---
+
+## Authentication
+
+Protected endpoints require the JWT in the header:
+
+```
+Authorization: Bearer <access_token>
+```
+
+Obtain the token via `POST /api/v1/auth/login` with `{ "email": "...", "password": "..." }`.
